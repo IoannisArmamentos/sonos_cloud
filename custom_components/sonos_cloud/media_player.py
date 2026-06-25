@@ -105,7 +105,7 @@ class SonosCloudMediaPlayerEntity(MediaPlayerEntity, RestoreEntity):
             )
             media_id = async_process_play_media_url(self.hass, media_source_item.url)
 
-        data = {
+        data: dict[str, Any] = {
             "name": "HA Audio Clip",
             "appId": "jjlawren.home-assistant.sonos_cloud",
         }
@@ -114,15 +114,20 @@ class SonosCloudMediaPlayerEntity(MediaPlayerEntity, RestoreEntity):
         if extra := kwargs.get(ATTR_MEDIA_EXTRA):
             if extra.get("play_on_bonded"):
                 devices = self.zone_devices
-            if volume := extra.get(ATTR_VOLUME):
+            if ATTR_VOLUME in extra:
+                volume = extra[ATTR_VOLUME]
+
                 if type(volume) not in (int, float):
                     raise HomeAssistantError(f"Volume '{volume}' not a number")
-                if not 0 < volume <= 100:
+
+                if not 0 <= volume <= 100:
                     raise HomeAssistantError(
                         f"Volume '{volume}' not in acceptable range of 0-100"
                     )
-                if volume < 1:
-                    volume = volume * 100
+
+                if 0 < volume < 1:
+                    volume *= 100
+
                 data[ATTR_VOLUME] = int(volume)
 
         if ATTR_VOLUME not in data and self.volume_level:
