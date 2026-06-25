@@ -90,6 +90,7 @@ class SonosCloudMediaPlayerEntity(MediaPlayerEntity, RestoreEntity):
     async def async_set_volume_level(self, volume: float) -> None:
         """Set the volume level."""
         self._attr_volume_level = volume
+        self.async_write_ha_state()
 
     async def async_play_media(
         self, media_type: str, media_id: str, **kwargs: Any
